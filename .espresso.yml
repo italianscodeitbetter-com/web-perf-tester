@@ -1,0 +1,34 @@
+# Espresso Fleet: how to set up and test this repo on a fleet node (claude-queuer
+# skills/espresso-yml/references/schema.md). Checked with skills/espresso-yml/scripts/check-espresso-yml.cjs.
+#
+# @icib.dev/perf-web-tester is a Node CLI + library that drives Playwright Chromium. It is not a web app a
+# node can open on a port: no `run:` / `flows:`. Its proof is the test suite (unit + integration, the
+# integration tests launch Chromium against local http fixture servers) plus typecheck and build.
+version: 1
+node:
+  os: linux
+  capabilities: [browser]   # integration tests launch Playwright Chromium: system libs must be there
+tools:
+  # package.json engines.node is ">=18" for consumers of the published CLI, but the dev toolchain needs more:
+  # vitest 4 / vite 8 need ^20.19 || >=22.12. 22 is the version the repo is developed with.
+  node: "22"
+setup:
+  - npm ci
+  # The Chromium revision must match the installed playwright (1.59 → chromium 1217). A browser already on the
+  # node is usually another revision, so download the matching one (from cdn.playwright.dev, see egress).
+  - npx playwright install chromium
+tests:
+  command: '[ -d node_modules ] || npm ci; npx playwright install chromium && npm run test:ci -- --reporter=default --reporter=junit --outputFile="$ESPRESSO_TEST_REPORT" && npm run typecheck && npm run build'
+egress:
+  # Playwright browser downloads (current CDN + Microsoft mirror it falls back to)
+  - cdn.playwright.dev
+  - playwright.download.prss.microsoft.com
+  # Audit-mode criteria (ICIB2-248 epic) smoke-test against a public page
+  - example.com
+  - www.example.com
+# Local perf artifacts and auth files: never pushed, even if a task creates them outside .gitignore
+exclude:
+  - .webperf/**
+  - auth.json
+  - perf.config.json
+  - "**/*.har"

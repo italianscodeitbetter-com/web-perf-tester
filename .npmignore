@@ -9,6 +9,7 @@ tsconfig.json
 tsup.config.ts
 vitest.config.ts
 vitest.integration.config.ts
+vitest.ci.config.ts
 
 # Local / secret artifacts (never publish)
 .webperf/

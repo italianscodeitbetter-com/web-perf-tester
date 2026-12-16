@@ -39,7 +39,9 @@
     "perf:add-check": "node dist/init-check.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:integration": "vitest run --config vitest.integration.config.ts"
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:ci": "vitest run --config vitest.ci.config.ts",
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "playwright": ">=1.40.0"
