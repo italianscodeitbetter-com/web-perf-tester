@@ -1,0 +1,21 @@
+# Forno (ICIB Autodeploy) for @icib.dev/perf-web-tester, an npm CLI + library: nothing to deploy.
+# Merge to main → typecheck, unit tests, build, and the npm package kept as an artifact.
+# It does not publish to npm: that stays a manual step. No secrets and no AWS account needed.
+# The integration tests launch Chromium and run on Espresso (.espresso.yml), not here.
+version: 1
+targets:
+  package:
+    type: script
+    branches: [main]
+    steps:
+      prepare: npm ci
+      build:
+        - name: Typecheck
+          run: npm run typecheck
+        - name: Unit tests
+          run: npm test
+        - name: Build
+          run: npm run build
+        - name: Pack
+          run: npm pack
+    artifacts: ['*.tgz']
